@@ -47,6 +47,26 @@ h1{font-size:clamp(28px,6vw,54px);font-weight:900;letter-spacing:.02em;line-heig
 @media(max-width:760px){.grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}.terminal{height:560px;min-height:0}.hero-copy{padding:19px 16px}.hero{min-height:132px}.subtitle{max-width:240px}.log{padding:17px 15px}.command-area{padding:10px 11px}.top{font-size:9px}.hero-id{display:none}}
 @media(max-width:390px){.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.prompt{font-size:10px}.foot{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.terminal{height:clamp(680px,78vh,940px)}
+.option-head{display:flex;justify-content:space-between;gap:8px;margin:12px 0 5px;font-size:10px;letter-spacing:.1em;color:var(--muted)}
+.option-head span:first-child{color:var(--green)}
+.option-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:5px}
+.option-grid .option{min-width:0;text-align:left;font-size:11px;padding:7px 7px;min-height:47px;overflow-wrap:anywhere;color:#b5ffbf;line-height:1.45}
+.option span{display:block;color:#6d9d7a;font-size:9px;letter-spacing:0;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route-display{font-size:30px;letter-spacing:.16em;color:var(--bright);text-shadow:0 0 13px #50ff77;margin-bottom:9px;font-variant-numeric:tabular-nums}
+.archive-number{font-size:19px;color:var(--bright);font-variant-numeric:tabular-nums;margin-bottom:12px}
+.archive-button{width:100%;margin-bottom:12px}
+dialog{color:var(--green);background:#061009;border:1px solid #3a7950;box-shadow:0 0 50px #27ff4040;width:min(890px,94vw);max-height:89svh;padding:22px;overflow:auto}
+dialog::backdrop{background:#000c}
+.gallery-header{display:flex;justify-content:space-between;align-items:start;gap:16px;border-bottom:1px solid var(--edge);padding-bottom:12px}
+.gallery-header h2{margin:0;font-size:24px;color:var(--bright)}.gallery-header p{margin:8px 0 0;color:var(--muted);font-size:12px}
+.gallery-filters{display:flex;gap:8px;margin:14px 0}.gallery-filters input,.gallery-filters select{background:#020805;color:var(--green);border:1px solid #315b3b;padding:8px;min-width:0;font:inherit}.gallery-filters input{flex:1}
+.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ending-card{display:block;text-align:left;width:100%;margin-bottom:6px;background:#0b1a10;border:1px solid #254e34;color:#b7ffc7;padding:10px;font-size:12px}.ending-card:hover{border-color:#7eff9d}.ending-card span{display:block;color:var(--muted);font-size:10px;margin-top:4px;overflow-wrap:anywhere}
+#ending-detail{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:#030b05;border:1px solid var(--edge);padding:14px;color:#a6eab2;font:inherit;font-size:12px;line-height:1.8;min-height:180px}
+.gallery-controls{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:12px}
+@media(max-width:1050px){.option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.terminal{height:750px}.option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.option-grid .option{min-height:42px;padding:5px 7px}.gallery-grid{grid-template-columns:1fr}.gallery-header h2{font-size:19px}dialog{padding:14px}.prompt{font-size:10px}.option-head{font-size:9px}}
 </style>
 </head>
 <body>
@@ -54,71 +74,39 @@ h1{font-size:clamp(28px,6vw,54px);font-weight:900;letter-spacing:.02em;line-heig
 <header class="top"><span><i class="dot"></i><strong>LOCAL CONNECTION</strong> / 127.0.0.1</span><span id="clock">--:--:--</span></header>
 <section class="hero" aria-label="クソツール">
 <div id="bloom-view" aria-hidden="true"></div>
-<div class="hero-copy"><div class="eyebrow">KUSO OPERATING SYSTEM / v0.0.1</div><h1>クソツール_</h1><p class="subtitle">世界は救わない。冷蔵庫は救う。</p></div>
-<div class="hero-id">SIGNAL / FRIDGE-01</div>
+<div class="hero-copy"><div class="eyebrow">KUSO OPERATING SYSTEM / v2.0.0</div><h1>クソツール_</h1><p class="subtitle">冷蔵庫を開けるたび、世界が一つ壊れる。</p></div>
+<div class="hero-id">TIMELINE / 10,000</div>
 </section>
 <section class="grid">
 <div class="panel terminal">
 <div class="panel-title"><span>▰ &nbsp; TERMINAL_01</span><span id="session-state">● SESSION ACTIVE</span></div>
 <div class="log" id="log" role="log" aria-live="polite" aria-label="ターミナル出力" tabindex="0"></div>
 <div class="command-area">
-<form id="command-form"><label class="prompt" for="command">kuso@local:~$</label><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="コマンド"><button class="run" type="submit">ENTER ↵</button></form>
-<div class="quick" id="quick" aria-label="実行できるコマンド"></div>
+<form id="command-form"><label class="prompt" for="command">kuso@<span id="cwd">/evidence</span>$</label><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="コマンド"><button class="run" type="submit">ENTER ↵</button></form>
+<div class="option-head"><span id="choice-title">OPTIONS</span><span>選択で時空線が確定</span></div><div class="quick option-grid" id="quick" aria-label="実行できるコマンド"></div>
 </div>
 </div>
 <aside class="side">
-<div class="panel"><div class="panel-title"><span>SYSTEM MONITOR</span><span>01</span></div><div class="side-inner">
-<div class="metric"><div class="metric-label">重要度 <span class="metric-value">0.01%</span></div><div class="track"><div class="bar" style="width:1%"></div></div></div>
-<div class="metric"><div class="metric-label">冷蔵庫への信頼 <span class="metric-value" id="trust">100%</span></div><div class="track"><div class="bar" id="trust-bar" style="width:100%"></div></div></div>
-<div class="metric"><div class="metric-label">空腹指数 <span class="metric-value" id="hunger">64%</span></div><div class="track"><div class="bar" id="hunger-bar" style="width:64%"></div></div></div>
+<div class="panel"><div class="panel-title"><span>SYSTEM MONITOR</span><span>LIVE</span></div><div class="side-inner">
+<div class="metric"><div class="metric-label">思いやり <span class="metric-value" id="care">50%</span></div><div class="track"><div class="bar" id="care-bar" style="width:50%"></div></div></div>
+<div class="metric"><div class="metric-label">因果の混沌 <span class="metric-value" id="entropy">10%</span></div><div class="track"><div class="bar" id="entropy-bar" style="width:10%"></div></div></div>
+<div class="metric"><div class="metric-label">希望 <span class="metric-value" id="hope">50%</span></div><div class="track"><div class="bar" id="hope-bar" style="width:50%"></div></div></div>
 <div class="metric"><div class="metric-label">無駄にした秒数 <span class="metric-value" id="elapsed">0s</span></div></div>
 </div></div>
-<div class="panel"><div class="panel-title"><span>MISSION / 001</span><span id="progress">0 / 3</span></div><div class="side-inner"><p class="objective"><b>【極秘】消えたプリン</b><br>冷蔵庫からプリンが消失した。原因を究明せよ。</p><ul class="mission-list"><li id="step-scan"><span class="check">[ ]</span>冷蔵庫を捜索</li><li id="step-read"><span class="check">[ ]</span>証拠を解析</li><li id="step-decode"><span class="check">[ ]</span>真相を解明</li></ul></div></div>
-<div class="panel"><div class="panel-title"><span>CONTROLS</span></div><div class="side-inner"><p class="note">↑ / ↓ で履歴。Tab で補完。<br>通信・実際の侵入処理は行いません。</p><div class="quick"><button class="ctl" id="sound" aria-pressed="false">音：OFF</button><button class="ctl" id="restart">リセット</button></div></div></div>
+<div class="panel"><div class="panel-title"><span>TIMELINE</span><span id="progress">0 / 4</span></div><div class="side-inner"><div class="route-display" id="route-code">····</div><p class="objective"><b id="objective">01 / 犯人の追跡</b><br><span id="objective-detail"></span></p><ul class="mission-list"><li id="step-0"><span class="check">[ ]</span><span>犯人の追跡</span></li><li id="step-1"><span class="check">[ ]</span><span>判決の実行</span></li><li id="step-2"><span class="check">[ ]</span><span>世界へのパッチ</span></li><li id="step-3"><span class="check">[ ]</span><span>最後の選択</span></li></ul></div></div>
+<div class="panel"><div class="panel-title"><span>ENDING ARCHIVE</span></div><div class="side-inner"><div id="collected" class="archive-number">0 / 10,000</div><button class="ctl archive-button" id="gallery-open">エンディング図鑑</button><p class="note">↑ / ↓ 履歴 ・ Tab 補完<br>help / bookmark / undo</p><div class="quick"><button class="ctl" id="sound" aria-pressed="false">音：OFF</button><button class="ctl" id="restart">新しい周回</button></div></div></div>
 </aside>
 </section>
-<footer class="foot"><span>© KUSOTOOL — 何の役にも立たない。</span><span>OFFLINE SIMULATION</span></footer>
+<footer class="foot"><span>© KUSOTOOL — 10,000通りの無駄。</span><span>OFFLINE SIMULATION</span></footer>
 </main>
-<script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id), log=$('log'),input=$('command'),quick=$('quick');
-let state,history=[],cursor=0,started=Date.now(),sound=false,audio,serial=0;
-const tips=['help','scan','ls','status'];
-function print(text='',style=''){const e=document.createElement('div');e.className='line '+(text?style:'blank');e.textContent=text;log.append(e);while(log.childElementCount>350)log.firstChild.remove();log.scrollTop=log.scrollHeight;}
-function lines(items){for(const item of items)Array.isArray(item)?print(...item):print(item)}
-function beep(freq=320){if(!sound)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch{}}
-function buttons(){let options=state.end?['status','reboot','help']:!state.scan?tips:!state.read?['ls','cat memo.txt','cat log.txt','help']:!state.decode?['decode','cat log.txt','status','help']:['eat','report','status','help'];quick.replaceChildren();options.forEach(command=>{const b=document.createElement('button');b.type='button';b.textContent=command;b.addEventListener('click',()=>run(command));quick.append(b)})}
-function sync(){const n=Number(state.scan)+Number(state.read)+Number(state.decode);$('progress').textContent=n+' / 3';for(const step of ['scan','read','decode']){const el=$('step-'+step);el.classList.toggle('done',state[step]);el.firstElementChild.textContent=state[step]?'[✓]':'[ ]'}$('trust').textContent=state.trust+'%';$('trust-bar').style.width=state.trust+'%';$('hunger').textContent=state.hunger+'%';$('hunger-bar').style.width=state.hunger+'%';$('session-state').textContent=state.end?'◆ MISSION CLOSED':'● SESSION ACTIVE';buttons()}
-function boot(){serial++;state={scan:false,read:false,decode:false,end:false,trust:100,hunger:64,commands:0,ending:''};started=Date.now();history=[];cursor=0;input.value='';log.replaceChildren();lines([['[ OK ] KUSO OS カーネル起動','dim'],['[ OK ] やる気モジュール：未検出（正常）','dim'],['[WARN] 冷蔵庫内のプリンが消失しました','warn'],'',['OPERATION : PUDDING','ok'],'依頼人：お腹が空いたあなた','任務　：プリンの行方を特定する','報酬　：特になし','','help でコマンド一覧。まずは scan を試してください。']);sync()}
-function finish(kind){state.end=true;state.ending=kind;state.hunger=kind==='証拠隠滅エンド'?0:99;lines(['',['══════════ MISSION COMPLETE ══════════','ok'],['ENDING / '+kind,'ok'],'実績解除：人生の貴重な時間を消費した。','reboot で最初から。']);beep(640)}
-function run(raw){let text=raw.trim();if(!text)return;input.value='';history.push(text);cursor=history.length;print('kuso@local:~$ '+text,'cmd');const [cmd,...parts]=text.toLowerCase().split(/\s+/),arg=parts.join(' ');state.commands++;if(!state.end&&cmd!=='eat')state.hunger=Math.min(99,state.hunger+2);beep();
-switch(cmd){
-case 'help':lines(['コマンド一覧',['  scan          冷蔵庫をスキャン','dim'],['  ls            証拠ファイル一覧','dim'],['  cat <file>    ファイルを読む','dim'],['  decode        証拠を解析','dim'],['  eat / report  真相判明後の選択','dim'],['  status        現在の状況','dim'],['  whoami        自分を見失う','dim'],['  clear / reboot  画面消去 / 再起動','dim']]);break;
-case 'scan':if(state.end){print('任務は完了済みです。reboot で再挑戦。','warn');break;}state.scan=true;state.trust=42;lines(['接続先：冷蔵庫 / 右から２番目の棚','スキャン中… [████████████████] 100%','検出：賞味期限の切れたわさび × 3','検出：空のプリン容器 × 1','検出：怪しいメモ × 1',['証拠ファイルを取得しました。ls で確認。','ok']]);break;
-case 'ls':lines(state.scan?['memo.txt    log.txt    dignity.txt']:['案件データがありません。まず scan を実行。']);break;
-case 'cat':if(!state.scan){print('ファイルがありません。scan を先に実行。','warn');break;}if(arg==='memo.txt'){state.read=true;lines(['--- memo.txt ---','「冷蔵庫にプリンがあります。食べないでください。未来の自分へ」','署名：昨日の自分',['メモ解析済み。decode が利用可能です。','ok']])}else if(arg==='log.txt'){state.read=true;lines(['--- log.txt ---','02:13:09　冷蔵庫 開','02:13:11　プリン 取出','02:13:13　プリン 摂取','02:13:14　「明日の自分が何とかする」',['ログ解析済み。decode が利用可能です。','ok']])}else if(arg==='dignity.txt'){print('Permission denied: 尊厳が見つかりません。','warn')}else print('cat: ファイルが存在しません。','warn');break;
-case 'decode':if(!state.read){print('解析対象なし。cat memo.txt または cat log.txt を実行。','warn');break;}state.decode=true;state.trust=state.end?state.trust:100;lines(['SHA-しょうもない照合中… 100%','犯人：昨日のあなた',['結論：冷蔵庫は冤罪。','ok'],'さらに奥から予備のプリンが見つかりました。','eat（証拠を食べる） / report（事件を報告する）']);break;
-case 'eat':case 'report':if(state.end){print('すでに処理されました。reboot で再挑戦。','warn');break;}if(!state.decode){print('まだ真相を解明していません。','warn');break;}if(cmd==='eat'){lines(['証拠物件 B：プリン','もぐもぐ……','証拠、消失。']);finish('証拠隠滅エンド')}else{lines(['報告書を作成しました。','宛先：昨日のあなた','送信結果：タイムトラベル未実装。']);finish('報告書だけ立派エンド')}break;
-case 'status':lines(['重要度：0.01%','任務進捗：'+(Number(state.scan)+Number(state.read)+Number(state.decode))+'/3','実行コマンド数：'+state.commands,'エンディング：'+(state.ending||'未到達')]);break;
-case 'whoami':print('root ではない。空腹の人間です。');break;
-case 'sudo':print('権限昇格に失敗：お母さんの許可が必要です。','warn');break;
-case 'hack':print('ハッキング対象：自分の生活習慣。難易度：極めて高い。');break;
-case 'rm':print('削除対象：黒歴史。操作に失敗しました。','warn');break;
-case 'ping':lines(['PONG from 冷蔵庫: 0.01ms','冷気だけが返ってきた。']);break;
-case ' clear':case 'clear':log.replaceChildren();break;
-case 'reboot':boot();return;
-case 'exit':print('終了するにはタブを閉じてください。ここには仕事がありません。');break;
-default:print(cmd+': コマンドが見つかりません。help を試してください。','warn');}
-sync()}
-$('command-form').addEventListener('submit',e=>{e.preventDefault();run(input.value)});
-input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();cursor=Math.max(0,cursor-1);input.value=history[cursor]||'';}else if(e.key==='ArrowDown'){e.preventDefault();cursor=Math.min(history.length,cursor+1);input.value=history[cursor]||'';}else if(e.key==='Tab'&&input.value.trim()){const matches=['help','scan','ls','cat memo.txt','cat log.txt','cat dignity.txt','decode','eat','report','status','whoami','clear','reboot','ping'].filter(v=>v.startsWith(input.value.toLowerCase()));if(matches.length===1){e.preventDefault();input.value=matches[0]}}});
-$('restart').addEventListener('click',()=>{if(confirm('任務を最初からやり直しますか？'))boot()});
-$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='音：'+(sound?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(sound));beep(520)});
-function tick(){$('clock').textContent=new Date().toLocaleTimeString('ja-JP',{hour12:false});$('elapsed').textContent=Math.floor((Date.now()-started)/1000)+'s';}
-boot();tick();setInterval(tick,1000);
-})();
-</script>
+<dialog id="gallery" aria-labelledby="gallery-title">
+<div class="gallery-header"><div><div class="eyebrow">KUSO OS / ENDING ARCHIVE</div><h2 id="gallery-title">エンディング図鑑</h2><p id="gallery-count"></p></div><button class="ctl" id="gallery-close">閉じる ×</button></div>
+<div class="gallery-filters"><input id="gallery-search" placeholder="番号・タイトルで検索" aria-label="結末を検索"><select id="gallery-tone" aria-label="雰囲気で絞り込む"><option value="">全分類</option><option>虚無</option><option>鬱</option><option>ほろ苦い</option><option>シュール</option><option>奇妙な希望</option><option>小さな幸福</option></select></div>
+<div class="gallery-grid"><div id="gallery-list"></div><pre id="ending-detail"></pre></div>
+<div class="gallery-controls"><button class="ctl" id="gallery-prev">前へ</button><span id="gallery-page">1 / 1</span><button class="ctl" id="gallery-next">次へ</button></div>
+</dialog>
+<script src="./scenario.js"></script>
+<script src="./game.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
 (async()=>{
