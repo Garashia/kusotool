@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020805">
+<title>クソツール // KUSOTOOL</title>
+<style>
+:root{color-scheme:dark;--bg:#020805;--panel:#061009;--green:#7eff9d;--bright:#c0ffcf;--muted:#6a9a77;--edge:#254e34;--amber:#e8c981;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono",monospace}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--green)}
+body{font-family:var(--mono);font-size:14px;letter-spacing:.035em;background:radial-gradient(ellipse at 50% 0%,#102918 0,transparent 55%),#020805}
+body:after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#0002 4px);opacity:.5}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #a7ffbc;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+.shell{max-width:1260px;margin:auto;padding:clamp(15px,3vw,44px);min-height:100svh;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--edge);padding-bottom:15px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.top strong{color:var(--green);font-weight:normal}.dot{display:inline-block;width:7px;height:7px;background:#78ff99;box-shadow:0 0 10px #65ff83;border-radius:50%;margin-right:8px}
+.hero{position:relative;min-height:145px;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden;border:1px solid var(--edge);background:#030d06;box-shadow:0 0 25px #13f5560b}
+.hero-copy{padding:23px 26px;position:relative;z-index:1;min-width:0}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--muted);margin-bottom:10px}
+h1{font-size:clamp(28px,6vw,54px);font-weight:900;letter-spacing:.02em;line-height:1.05;margin:0;color:#c2ffcc;text-shadow:0 0 4px #b7ffc4,0 0 15px #3cff68,0 0 32px #18ff3570}
+.subtitle{font-size:12px;color:#81a98d;margin:12px 0 0;line-height:1.5}
+#bloom-view{position:absolute;inset:0 0 0 auto;width:47%;height:100%;opacity:.9;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.hero-id{position:absolute;right:14px;bottom:12px;color:#74a881;font-size:9px;letter-spacing:.16em;z-index:2}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:14px;flex:1}
+.panel{border:1px solid var(--edge);background:#040c07;box-shadow:inset 0 0 30px #0aff3706,0 0 16px #0aff3708;min-width:0}
+.panel-title{height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--edge);font-size:10px;letter-spacing:.14em;color:#8db49a;background:#0b1a10}
+.panel-title span:first-child{color:var(--green)}
+.terminal{display:flex;flex-direction:column;min-height:520px;height:clamp(520px,68vh,770px)}
+.log{flex:1;overflow:auto;min-height:0;padding:22px 22px 14px;scrollbar-color:#31563b #07100a;scrollbar-width:thin;overflow-wrap:anywhere}
+.line{white-space:pre-wrap;line-height:1.8;font-size:clamp(12px,1.8vw,14px);margin:0 0 5px;text-shadow:0 0 8px #50ff6e55;color:#91f1a6}
+.line.dim{color:#83a88c;text-shadow:none}.line.warn{color:var(--amber);text-shadow:0 0 7px #edc75a44}.line.cmd{color:#d2ffda;text-shadow:0 0 8px #77ff9b99;margin-top:15px;font-weight:bold}.line.ok{color:#b0ffbd;text-shadow:0 0 12px #33ff81}.line.blank{height:10px}.line.art{font-size:12px;color:#8affac}
+.command-area{padding:12px 18px 16px;border-top:1px solid var(--edge);background:#0a170d}
+#command-form{display:flex;gap:10px;align-items:center;border:1px solid #3a7950;background:#030b05;padding:8px 10px;min-height:46px}
+.prompt{font-size:12px;color:#a9ffb9;white-space:nowrap;text-shadow:0 0 10px #4dff70}
+#command{width:100%;min-width:0;color:#dcffe2;background:none;border:0;outline:0;caret-color:#adffb9;text-shadow:0 0 7px #66ff83;letter-spacing:0;font-size:16px}
+#command::placeholder{color:#52755b;text-shadow:none}
+.run{color:#051209;background:#a4ffb1;border:0;padding:7px 10px;box-shadow:0 0 12px #52ff6466;font-weight:bold;font-size:11px;white-space:nowrap}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.quick button,.ctl{background:#07160c;color:#8de4a0;border:1px solid #2e583a;padding:6px 9px;font-size:11px;letter-spacing:.01em}
+.quick button:hover,.ctl:hover{background:#193b22;color:#d0ffda;border-color:#75ff9e}
+.side{display:flex;flex-direction:column;gap:14px}
+.side-inner{padding:15px}
+.metric{margin:0 0 19px}.metric:last-child{margin-bottom:0}.metric-label{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#8bad91;margin-bottom:7px;gap:8px}.metric-value{color:#c3ffce;font-variant-numeric:tabular-nums;font-size:13px}.track{height:5px;background:#162a1a;overflow:hidden}.bar{height:100%;background:#73ff96;box-shadow:0 0 12px #45ff6b;transition:width .3s}
+.objective{font-size:13px;line-height:1.85;margin:0;color:#b9e8c2}.objective b{color:#b8ffc5}.mission-list{padding:0;list-style:none;margin:13px 0 0;display:grid;gap:9px}.mission-list li{display:flex;gap:8px;font-size:11px;color:#83a88c;line-height:1.5}.mission-list li.done{color:#9fffac}.check{display:inline-block;min-width:18px}
+.note{font-size:11px;line-height:1.7;color:#769b81;margin:0}
+.foot{border-top:1px solid var(--edge);padding:11px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#6c9275}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}.terminal{height:560px;min-height:0}.hero-copy{padding:19px 16px}.hero{min-height:132px}.subtitle{max-width:240px}.log{padding:17px 15px}.command-area{padding:10px 11px}.top{font-size:9px}.hero-id{display:none}}
+@media(max-width:390px){.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.prompt{font-size:10px}.foot{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><span><i class="dot"></i><strong>LOCAL CONNECTION</strong> / 127.0.0.1</span><span id="clock">--:--:--</span></header>
+<section class="hero" aria-label="クソツール">
+<div id="bloom-view" aria-hidden="true"></div>
+<div class="hero-copy"><div class="eyebrow">KUSO OPERATING SYSTEM / v0.0.1</div><h1>クソツール_</h1><p class="subtitle">世界は救わない。冷蔵庫は救う。</p></div>
+<div class="hero-id">SIGNAL / FRIDGE-01</div>
+</section>
+<section class="grid">
+<div class="panel terminal">
+<div class="panel-title"><span>▰ &nbsp; TERMINAL_01</span><span id="session-state">● SESSION ACTIVE</span></div>
+<div class="log" id="log" role="log" aria-live="polite" aria-label="ターミナル出力" tabindex="0"></div>
+<div class="command-area">
+<form id="command-form"><label class="prompt" for="command">kuso@local:~$</label><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="コマンド"><button class="run" type="submit">ENTER ↵</button></form>
+<div class="quick" id="quick" aria-label="実行できるコマンド"></div>
+</div>
+</div>
+<aside class="side">
+<div class="panel"><div class="panel-title"><span>SYSTEM MONITOR</span><span>01</span></div><div class="side-inner">
+<div class="metric"><div class="metric-label">重要度 <span class="metric-value">0.01%</span></div><div class="track"><div class="bar" style="width:1%"></div></div></div>
+<div class="metric"><div class="metric-label">冷蔵庫への信頼 <span class="metric-value" id="trust">100%</span></div><div class="track"><div class="bar" id="trust-bar" style="width:100%"></div></div></div>
+<div class="metric"><div class="metric-label">空腹指数 <span class="metric-value" id="hunger">64%</span></div><div class="track"><div class="bar" id="hunger-bar" style="width:64%"></div></div></div>
+<div class="metric"><div class="metric-label">無駄にした秒数 <span class="metric-value" id="elapsed">0s</span></div></div>
+</div></div>
+<div class="panel"><div class="panel-title"><span>MISSION / 001</span><span id="progress">0 / 3</span></div><div class="side-inner"><p class="objective"><b>【極秘】消えたプリン</b><br>冷蔵庫からプリンが消失した。原因を究明せよ。</p><ul class="mission-list"><li id="step-scan"><span class="check">[ ]</span>冷蔵庫を捜索</li><li id="step-read"><span class="check">[ ]</span>証拠を解析</li><li id="step-decode"><span class="check">[ ]</span>真相を解明</li></ul></div></div>
+<div class="panel"><div class="panel-title"><span>CONTROLS</span></div><div class="side-inner"><p class="note">↑ / ↓ で履歴。Tab で補完。<br>通信・実際の侵入処理は行いません。</p><div class="quick"><button class="ctl" id="sound" aria-pressed="false">音：OFF</button><button class="ctl" id="restart">リセット</button></div></div></div>
+</aside>
+</section>
+<footer class="foot"><span>© KUSOTOOL — 何の役にも立たない。</span><span>OFFLINE SIMULATION</span></footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), log=$('log'),input=$('command'),quick=$('quick');
+let state,history=[],cursor=0,started=Date.now(),sound=false,audio,serial=0;
+const tips=['help','scan','ls','status'];
+function print(text='',style=''){const e=document.createElement('div');e.className='line '+(text?style:'blank');e.textContent=text;log.append(e);while(log.childElementCount>350)log.firstChild.remove();log.scrollTop=log.scrollHeight;}
+function lines(items){for(const item of items)Array.isArray(item)?print(...item):print(item)}
+function beep(freq=320){if(!sound)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch{}}
+function buttons(){let options=state.end?['status','reboot','help']:!state.scan?tips:!state.read?['ls','cat memo.txt','cat log.txt','help']:!state.decode?['decode','cat log.txt','status','help']:['eat','report','status','help'];quick.replaceChildren();options.forEach(command=>{const b=document.createElement('button');b.type='button';b.textContent=command;b.addEventListener('click',()=>run(command));quick.append(b)})}
+function sync(){const n=Number(state.scan)+Number(state.read)+Number(state.decode);$('progress').textContent=n+' / 3';for(const step of ['scan','read','decode']){const el=$('step-'+step);el.classList.toggle('done',state[step]);el.firstElementChild.textContent=state[step]?'[✓]':'[ ]'}$('trust').textContent=state.trust+'%';$('trust-bar').style.width=state.trust+'%';$('hunger').textContent=state.hunger+'%';$('hunger-bar').style.width=state.hunger+'%';$('session-state').textContent=state.end?'◆ MISSION CLOSED':'● SESSION ACTIVE';buttons()}
+function boot(){serial++;state={scan:false,read:false,decode:false,end:false,trust:100,hunger:64,commands:0,ending:''};started=Date.now();history=[];cursor=0;input.value='';log.replaceChildren();lines([['[ OK ] KUSO OS カーネル起動','dim'],['[ OK ] やる気モジュール：未検出（正常）','dim'],['[WARN] 冷蔵庫内のプリンが消失しました','warn'],'',['OPERATION : PUDDING','ok'],'依頼人：お腹が空いたあなた','任務　：プリンの行方を特定する','報酬　：特になし','','help でコマンド一覧。まずは scan を試してください。']);sync()}
+function finish(kind){state.end=true;state.ending=kind;state.hunger=kind==='証拠隠滅エンド'?0:99;lines(['',['══════════ MISSION COMPLETE ══════════','ok'],['ENDING / '+kind,'ok'],'実績解除：人生の貴重な時間を消費した。','reboot で最初から。']);beep(640)}
+function run(raw){let text=raw.trim();if(!text)return;input.value='';history.push(text);cursor=history.length;print('kuso@local:~$ '+text,'cmd');const [cmd,...parts]=text.toLowerCase().split(/\s+/),arg=parts.join(' ');state.commands++;if(!state.end&&cmd!=='eat')state.hunger=Math.min(99,state.hunger+2);beep();
+switch(cmd){
+case 'help':lines(['コマンド一覧',['  scan          冷蔵庫をスキャン','dim'],['  ls            証拠ファイル一覧','dim'],['  cat <file>    ファイルを読む','dim'],['  decode        証拠を解析','dim'],['  eat / report  真相判明後の選択','dim'],['  status        現在の状況','dim'],['  whoami        自分を見失う','dim'],['  clear / reboot  画面消去 / 再起動','dim']]);break;
+case 'scan':if(state.end){print('任務は完了済みです。reboot で再挑戦。','warn');break;}state.scan=true;state.trust=42;lines(['接続先：冷蔵庫 / 右から２番目の棚','スキャン中… [████████████████] 100%','検出：賞味期限の切れたわさび × 3','検出：空のプリン容器 × 1','検出：怪しいメモ × 1',['証拠ファイルを取得しました。ls で確認。','ok']]);break;
+case 'ls':lines(state.scan?['memo.txt    log.txt    dignity.txt']:['案件データがありません。まず scan を実行。']);break;
+case 'cat':if(!state.scan){print('ファイルがありません。scan を先に実行。','warn');break;}if(arg==='memo.txt'){state.read=true;lines(['--- memo.txt ---','「冷蔵庫にプリンがあります。食べないでください。未来の自分へ」','署名：昨日の自分',['メモ解析済み。decode が利用可能です。','ok']])}else if(arg==='log.txt'){state.read=true;lines(['--- log.txt ---','02:13:09　冷蔵庫 開','02:13:11　プリン 取出','02:13:13　プリン 摂取','02:13:14　「明日の自分が何とかする」',['ログ解析済み。decode が利用可能です。','ok']])}else if(arg==='dignity.txt'){print('Permission denied: 尊厳が見つかりません。','warn')}else print('cat: ファイルが存在しません。','warn');break;
+case 'decode':if(!state.read){print('解析対象なし。cat memo.txt または cat log.txt を実行。','warn');break;}state.decode=true;state.trust=state.end?state.trust:100;lines(['SHA-しょうもない照合中… 100%','犯人：昨日のあなた',['結論：冷蔵庫は冤罪。','ok'],'さらに奥から予備のプリンが見つかりました。','eat（証拠を食べる） / report（事件を報告する）']);break;
+case 'eat':case 'report':if(state.end){print('すでに処理されました。reboot で再挑戦。','warn');break;}if(!state.decode){print('まだ真相を解明していません。','warn');break;}if(cmd==='eat'){lines(['証拠物件 B：プリン','もぐもぐ……','証拠、消失。']);finish('証拠隠滅エンド')}else{lines(['報告書を作成しました。','宛先：昨日のあなた','送信結果：タイムトラベル未実装。']);finish('報告書だけ立派エンド')}break;
+case 'status':lines(['重要度：0.01%','任務進捗：'+(Number(state.scan)+Number(state.read)+Number(state.decode))+'/3','実行コマンド数：'+state.commands,'エンディング：'+(state.ending||'未到達')]);break;
+case 'whoami':print('root ではない。空腹の人間です。');break;
+case 'sudo':print('権限昇格に失敗：お母さんの許可が必要です。','warn');break;
+case 'hack':print('ハッキング対象：自分の生活習慣。難易度：極めて高い。');break;
+case 'rm':print('削除対象：黒歴史。操作に失敗しました。','warn');break;
+case 'ping':lines(['PONG from 冷蔵庫: 0.01ms','冷気だけが返ってきた。']);break;
+case ' clear':case 'clear':log.replaceChildren();break;
+case 'reboot':boot();return;
+case 'exit':print('終了するにはタブを閉じてください。ここには仕事がありません。');break;
+default:print(cmd+': コマンドが見つかりません。help を試してください。','warn');}
+sync()}
+$('command-form').addEventListener('submit',e=>{e.preventDefault();run(input.value)});
+input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();cursor=Math.max(0,cursor-1);input.value=history[cursor]||'';}else if(e.key==='ArrowDown'){e.preventDefault();cursor=Math.min(history.length,cursor+1);input.value=history[cursor]||'';}else if(e.key==='Tab'&&input.value.trim()){const matches=['help','scan','ls','cat memo.txt','cat log.txt','cat dignity.txt','decode','eat','report','status','whoami','clear','reboot','ping'].filter(v=>v.startsWith(input.value.toLowerCase()));if(matches.length===1){e.preventDefault();input.value=matches[0]}}});
+$('restart').addEventListener('click',()=>{if(confirm('任務を最初からやり直しますか？'))boot()});
+$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='音：'+(sound?'ON':'OFF');$('sound').setAttribute('aria-pressed',String(sound));beep(520)});
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('ja-JP',{hour12:false});$('elapsed').textContent=Math.floor((Date.now()-started)/1000)+'s';}
+boot();tick();setInterval(tick,1000);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+(async()=>{
+try{
+ const THREE=await import('three');
+ const {EffectComposer}=await import('three/addons/postprocessing/EffectComposer.js');
+ const {RenderPass}=await import('three/addons/postprocessing/RenderPass.js');
+ const {UnrealBloomPass}=await import('three/addons/postprocessing/UnrealBloomPass.js');
+ const {OutputPass}=await import('three/addons/postprocessing/OutputPass.js');
+ const host=document.getElementById('bloom-view'),scene=new THREE.Scene();
+ const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true});renderer.setClearColor(0x030d06);renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));host.append(renderer.domElement);renderer.domElement.style.display='block';
+ const camera=new THREE.OrthographicCamera(-6,6,2,-2,0.1,50);camera.position.z=10;
+ const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(500,150),1.5,.65,.13));composer.addPass(new OutputPass());
+ const green=new THREE.LineBasicMaterial({color:new THREE.Color(0.15,1.8,.4),transparent:true,opacity:.9});
+ const soft=new THREE.LineBasicMaterial({color:0x183e28,transparent:true,opacity:.7});
+ function line(points,mat){const g=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));const l=new THREE.Line(g,mat);scene.add(l);return l;}
+ for(let x=-6;x<=6;x+=.5)line([[x,-2,0],[x,2,0]],soft);
+ for(let y=-2;y<=2;y+=.5)line([[-6,y,0],[6,y,0]],soft);
+ const wave=new THREE.BufferGeometry(),positions=new Float32Array(220*3);wave.setAttribute('position',new THREE.BufferAttribute(positions,3));const trace=new THREE.Line(wave,green);trace.frustumCulled=false;scene.add(trace);
+ const c=document.createElement('canvas');c.width=1024;c.height=128;let ctx=c.getContext('2d');ctx.fillStyle='#69ff90';ctx.font='bold 42px monospace';ctx.fillText('PUDDING SIGNAL / NO DATA',15,82);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(8,1),new THREE.MeshBasicMaterial({map:tex,transparent:true,color:new THREE.Color(1.1,1.8,1.2),depthWrite:false}));label.position.set(1.6,1.35,.2);scene.add(label);
+ function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h);composer.setSize(w,h);const ratio=w/h;camera.left=-2*ratio;camera.right=2*ratio;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;function render(ms){let t=reduce?0:ms/1000;for(let i=0;i<220;i++){const x=-6+i*12/219;let pulse=Math.exp(-Math.pow((x-1.1)*2.3,2));positions[3*i]=x;positions[3*i+1]=.13*Math.sin(x*10-t*2)+.2*Math.sin(x*3-t*1.5)+pulse*Math.sin(x*24-t*8)*.88-.25;positions[3*i+2]=.3}wave.attributes.position.needsUpdate=true;composer.render();if(!reduce)requestAnimationFrame(render)}requestAnimationFrame(render);
+ if(reduce)new ResizeObserver(()=>render(0)).observe(host);
+}catch(e){console.info('WebGL bloom unavailable; CSS neon remains active.',e)}
+})();
+</script>
+</body>
+</html>
