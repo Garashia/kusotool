@@ -1,9 +1,35 @@
 (()=>{
 'use strict';
 const E=window.KusoEngine,$=id=>document.getElementById(id),log=$('log'),input=$('command'),quick=$('quick'),storeKey='kusotool.v2';
-let state=E.empty(),history=[],cursor=0,started=Date.now(),sound=false,audio,cwd='/evidence',collection={},slots={},commands=0,galleryPage=0;
-function storageRead(){try{const d=JSON.parse(localStorage.getItem(storeKey)||'{}');if(d&&typeof d==='object'){collection=d.collection&&typeof d.collection==='object'?d.collection:{};slots=d.slots&&typeof d.slots==='object'?d.slots:{}}}catch{}}
-function storageWrite(){try{localStorage.setItem(storeKey,JSON.stringify({collection,slots}));return true}catch{return false}}
+let state=E.empty(),history=[],cursor=0,started=Date.now(),sound=false,audio,cwd='/evidence',collection={},slots=Object.create(null),commands=0,galleryPage=0;
+const slotName=/^[a-zA-Z0-9_-]{1,20}$/,slotLimit=30;
+const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+function validRoute(route){
+ return Array.isArray(route)&&route.length<E.stages.length&&
+  route.every((n,i)=>Number.isInteger(n)&&n>=0&&n<E.stages[i].choices.length);
+}
+let storageReadable=true;
+function storageRead(){
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw===null)return;
+  const data=JSON.parse(raw);
+  if(!isRecord(data)){storageReadable=false;return}
+  if(isRecord(data.collection))collection=data.collection;
+  if(!isRecord(data.slots))return;
+  // JSON.parse returns an ordinary object. Copy only valid pre-ending routes.
+  let count=0;
+  for(const [name,route] of Object.entries(data.slots)){
+   if(!slotName.test(name)||!validRoute(route))continue;
+   slots[name]=route;
+   if(++count===slotLimit)break;
+  }
+ }catch{
+  // Never replace an unreadable collection with an empty one.
+  storageReadable=false;
+ }
+}
+function storageWrite(){if(!storageReadable)return false;try{localStorage.setItem(storeKey,JSON.stringify({collection,slots}));return true}catch{return false}}
 function print(text='',style=''){const e=document.createElement('div');e.className='line '+(text?style:'blank');e.textContent=text;log.append(e);while(log.childElementCount>500)log.firstChild.remove();log.scrollTop=log.scrollHeight}
 const lines=(a,style='')=>a.forEach(v=>Array.isArray(v)?print(...v):print(v,style));
 function beep(freq=340){if(!sound)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch{}}
@@ -109,9 +135,25 @@ function run(raw){
  switch(cmd){
  case 'cd':{const next=resolvePath(arg||'/');if(!existsDir(next)){print('cd: ディレクトリがありません。','warn');break}cwd=next;$('cwd').textContent=cwd;print(cwd);break}
  case 'scan':print('旧コマンド互換モード：10の記録を検出しました。trace または options を実行。');lines(options());break
- case 'bookmark':case 'save':{if(!/^[a-zA-Z0-9_-]{1,20}$/.test(arg)){print('bookmark <名前> （半角英数1〜20文字）','warn');break}if(state.choices.length===4){print('終了前の分岐点を保存してください。','warn');break}if(!slots[arg]&&Object.keys(slots).length>=30){print('分岐点は30個まで。既存の名前は上書きできます。','warn');break}slots[arg]=[...state.choices];print('分岐点 '+arg+' を '+(storageWrite()?'保存':'このセッションに保存')+'しました。','ok');break}
- case 'restore':case 'load':if(!Object.hasOwn(slots,arg)){print('保存した分岐点がありません。','warn');break}try{state=E.replay(slots[arg]);setCwd();print('復元：'+arg,'ok');present();sync()}catch{print('分岐点が破損しています。','warn')}break;
- case 'slots':lines(Object.entries(slots).map(([k,v])=>k+' : '+v.join('')+'·'.repeat(4-v.length)).length?Object.entries(slots).map(([k,v])=>k+' : '+v.join('')+'·'.repeat(4-v.length)):['保存なし。bookmark <name>']);break;
+ case 'bookmark':case 'save':{
+  if(!slotName.test(arg)){print('bookmark <名前> （半角英数字・_・- の1〜20文字）','warn');break}
+  if(state.choices.length===E.stages.length){print('終了前の分岐点を保存してください。','warn');break}
+  if(!Object.hasOwn(slots,arg)&&Object.keys(slots).length>=slotLimit){
+   print('分岐点は'+slotLimit+'個まで。既存の名前は上書きできます。','warn');break
+  }
+  slots[arg]=[...state.choices];
+  print('分岐点 '+arg+' を '+(storageWrite()?'保存':'このセッションに保存')+'しました。','ok');
+  break
+ }
+ case 'restore':case 'load':{
+  if(!Object.hasOwn(slots,arg)){print('保存した分岐点がありません。','warn');break}
+  try{state=E.replay(slots[arg])}catch{print('分岐点が破損しています。','warn');break}
+  setCwd();print('復元：'+arg,'ok');present();sync();break
+ }
+ case 'slots':{
+  const rows=Object.entries(slots).map(([k,v])=>k+' : '+v.join('')+'·'.repeat(E.stages.length-v.length));
+  lines(rows.length?rows:['保存なし。bookmark <name>']);break
+ }
  case 'undo':if(!s||!state.choices.length){print('取り消せる選択がありません。','warn');break}state=E.replay(state.choices.slice(0,-1));setCwd();print('直前の決定をロールバックしました。','ok');present();sync();break;
  case 'whoami':print('冷蔵庫の所有者。現実の所有権は確認不能。');break;
  case 'sudo':print('権限昇格に失敗：宇宙の管理者は退勤しました。','warn');break;
